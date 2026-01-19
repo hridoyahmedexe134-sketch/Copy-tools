@@ -1,0 +1,121 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Easy Copy Dual</title>
+  <style>
+    * { box-sizing: border-box; font-family: 'Segoe UI', sans-serif; }
+    body {
+      margin: 0; min-height: 100vh; display: flex; align-items: center; justify-content: center;
+      background: radial-gradient(circle at top, #0b1437, #020617);
+      color: #e5e7eb;
+    }
+    .wrapper { display: flex; gap: 24px; }
+    .card {
+      width: 360px; padding: 24px; border-radius: 18px;
+      background: rgba(15, 23, 42, 0.9);
+      box-shadow: 0 20px 40px rgba(0,0,0,.5);
+    }
+    h2 { margin: 0 0 12px; text-align: center; color: #fb7185; }
+    textarea {
+      width: 100%; height: 150px; resize: none; padding: 12px;
+      border-radius: 12px; border: 1px solid #22d3ee;
+      background: #020617; color: #e5e7eb;
+    }
+    .btn {
+      width: 100%; margin-top: 14px; padding: 12px;
+      border: none; border-radius: 999px; cursor: pointer;
+      background: linear-gradient(135deg, #fb7185, #f472b6);
+      color: #020617; font-weight: 600;
+    }
+    .btn.secondary {
+      background: #020617; color: #94a3b8; border: 1px dashed #334155;
+    }
+    .status, .count {
+      margin-top: 10px; padding: 10px; text-align: center;
+      background: #020617; border-radius: 12px; color: #22d3ee;
+    }
+    .history {
+      margin-top: 10px; max-height: 120px; overflow-y: auto;
+      font-size: 13px; color: #94a3b8; background: #020617;
+      padding: 10px; border-radius: 12px;
+    }
+  </style>
+</head>
+<body>
+  <div style="position:absolute;top:20px;text-align:center;width:100%;color:#22d3ee;font-size:14px;">
+  Made by <b>XR HRIDOY</b> • Telegram: <a href="https://t.me/Xrhridoy" target="_blank" style="color:#22d3ee;text-decoration:none;font-weight:600;">@Xrhridoy</a>
+</div>
+<div class="wrapper">
+
+    <div class="card">
+      <h2>📞 Number Copy</h2>
+      <textarea id="numInput" placeholder="এক লাইনে একটি number"></textarea>
+      <button class="btn" onclick="nextItem('num')">Next</button>
+      <button class="btn secondary" onclick="clearNum()">Clear</button>
+      <div class="count" id="numCount">Total: 0 | Left: 0</div>
+      <div class="status" id="numStatus">Ready</div>
+      <div class="history" id="numHistory">History:</div>
+    </div>
+
+    <div class="card">
+      <h2>📧 Gmail Copy</h2>
+      <textarea id="gmailInput" placeholder="এক লাইনে একটি gmail"></textarea>
+      <button class="btn" onclick="nextItem('gmail')">Next</button>
+      <button class="btn secondary" onclick="clearAll()">Clear</button>
+      <div class="count" id="gmailCount">Total: 0 | Left: 0</div>
+      <div class="status" id="gmailStatus">Ready</div>
+      <div class="history" id="gmailHistory">History:</div>
+    </div>
+
+  </div>
+
+<script>
+  const data = { num: [], gmail: [] };
+  const index = { num: 0, gmail: 0 };
+
+  function nextItem(type) {
+    if (data[type].length === 0) {
+      const raw = document.getElementById(type + 'Input').value.trim();
+      if (!raw) return;
+      data[type] = raw.split(/\n+/).map(v => v.trim()).filter(Boolean);
+      index[type] = 0;
+      updateCount(type);
+    }
+    if (index[type] >= data[type].length) {
+      document.getElementById(type + 'Status').innerText = 'Finished';
+      return;
+    }
+    const text = data[type][index[type]];
+    navigator.clipboard.writeText(text);
+    document.getElementById(type + 'Status').innerText = 'Copied: ' + text;
+    document.getElementById(type + 'History').innerHTML += '<div>' + text + '</div>';
+    index[type]++;
+    updateCount(type);
+  }
+
+  function updateCount(type) {
+    const total = data[type].length;
+    const left = total - index[type];
+    document.getElementById(type + 'Count').innerText = `Total: ${total} | Left: ${left}`;
+  }
+
+  function clearAll() {
+    document.getElementById('gmailInput').value = '';
+    data.gmail = []; index.gmail = 0;
+    document.getElementById('gmailStatus').innerText = 'Cleared';
+    document.getElementById('gmailHistory').innerHTML = 'History:';
+    document.getElementById('gmailCount').innerText = 'Total: 0 | Left: 0';
+  }
+
+  function clearNum() {
+    document.getElementById('numInput').value = '';
+    data.num = []; index.num = 0;
+    document.getElementById('numStatus').innerText = 'Cleared';
+    document.getElementById('numHistory').innerHTML = 'History:';
+    document.getElementById('numCount').innerText = 'Total: 0 | Left: 0';
+  }
+</script>
+</body>
+</html>
